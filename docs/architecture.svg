@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="616" height="968" viewBox="0 0 616 968" role="img" aria-labelledby="title description">
+  <title id="title">MNIST response distillation · Architecture and data flow</title>
+  <desc id="description">MNIST training images and labels → CNN teacher: cross entropy. MNIST training images and labels → Dense student. CNN teacher: cross entropy → Frozen teacher probabilities. Frozen teacher probabilities → KL teacher to student: T=1. Dense student → KL teacher to student: T=1. KL teacher to student: T=1 → Update only student weights. Update only student weights → Dense student. Separate MNIST test images → Accuracy and latency measurements. CNN teacher: cross entropy → Accuracy and latency measurements. Dense student → Accuracy and latency measurements. Accuracy and latency measurements → metrics.json and HTML report.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-bars" class="glyph"><path d="M7 5v36h36M15 32v-9m11 9V9m11 23V17" stroke-width="4"/></g>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-loop" class="glyph"><path d="M5 20a19 19 0 0 1 35-7l2 4m0-12v12H30m13 11a19 19 0 0 1-35 7l-2-4m0 12V31h12"/></g>
+    <g id="i-scale" class="glyph"><path d="M24 5v36m-10 1h20M6 12h36M10 12 2 29q8 10 16 0Zm28 0-8 17q8 10 16 0ZM2 29h16m12 0h16"/></g>
+    <g id="i-tune" class="glyph"><path d="M5 10h21m10 0h7M5 24h7m10 0h21M5 38h19m10 0h9"/><circle cx="31" cy="10" r="5"/><circle cx="17" cy="24" r="5"/><circle cx="29" cy="38" r="5"/></g>
+  </defs>
+  <rect x="1" y="1" width="614" height="966" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M261.89,76.33 C253.31,86.96 243.84,98.7 234.82,109.88" class="edge-bg"/><path d="M261.89,76.33 C253.31,86.96 243.84,98.7 234.82,109.88" class="edge"/><polygon class="arrow" points="237.75,112 228.48,117.75 232.14,107.47"/></g>
+    <g class="gray"><path d="M318.01,76.12 C347.34,121.69 391,202.38 391,279.01 391,279.01 391,279.01 391,398.01 391,467.5 406.63,497.14 364,552.01 353.25,565.84 322.62,581.54 289.47,595.47" class="edge-bg"/><path d="M318.01,76.12 C347.34,121.69 391,202.38 391,279.01 391,279.01 391,279.01 391,398.01 391,467.5 406.63,497.14 364,552.01 353.25,565.84 322.62,581.54 289.47,595.47" class="edge"/><polygon class="arrow" points="291.22,598.64 280.32,599.22 288.49,591.97"/></g>
+    <g class="gray"><path d="M196,197.33 C196,206.97 196,217.51 196,227.72" class="edge-bg"/><path d="M196,197.33 C196,206.97 196,217.51 196,227.72" class="edge"/><polygon class="arrow" points="199.61,227.58 196,237.88 192.4,227.58"/></g>
+    <g class="gray"><path d="M196,318.35 C196,328.06 196,338.66 196,348.82" class="edge-bg"/><path d="M196,318.35 C196,328.06 196,338.66 196,348.82" class="edge"/><polygon class="arrow" points="199.61,348.5 196,358.8 192.4,348.5"/></g>
+    <g class="gray"><path d="M124.18,600.59 C107.42,587.72 91.17,571.39 82,552.01 67.55,521.48 66.24,505.88 82,476.01 89.44,461.9 100.71,449.86 113.32,439.76" class="edge-bg"/><path d="M124.18,600.59 C107.42,587.72 91.17,571.39 82,552.01 67.55,521.48 66.24,505.88 82,476.01 89.44,461.9 100.71,449.86 113.32,439.76" class="edge"/><polygon class="arrow" points="111.08,436.93 121.51,433.72 115.36,442.73"/></g>
+    <g class="gray"><path d="M203.81,431.27 C206.08,440.96 208.62,451.77 211.09,462.27" class="edge-bg"/><path d="M203.81,431.27 C206.08,440.96 208.62,451.77 211.09,462.27" class="edge"/><polygon class="arrow" points="214.52,461.1 213.36,471.95 207.5,462.75"/></g>
+    <g class="gray"><path d="M210.14,552.34 C206.29,563.51 202.02,575.89 198,587.57" class="edge-bg"/><path d="M210.14,552.34 C206.29,563.51 202.02,575.89 198,587.57" class="edge"/><polygon class="arrow" points="201.47,588.56 194.71,597.13 194.66,586.21"/></g>
+    <g class="gray"><path d="M356.67,673.5 C330.58,685.68 301.42,699.28 274.52,711.84" class="edge-bg"/><path d="M356.67,673.5 C330.58,685.68 301.42,699.28 274.52,711.84" class="edge"/><polygon class="arrow" points="276.35,714.96 265.5,716.05 273.31,708.43"/></g>
+    <g class="gray"><path d="M132.55,197.34 C114.45,209.98 95.68,225.2 81,242.01 30.14,300.26 0,318.67 0,396.01 0,396.01 0,396.01 0,515.01 0,591.46 20.12,613.41 68,673.01 78.78,686.44 92.29,698.69 106.2,709.41" class="edge-bg"/><path d="M132.55,197.34 C114.45,209.98 95.68,225.2 81,242.01 30.14,300.26 0,318.67 0,396.01 0,396.01 0,396.01 0,515.01 0,591.46 20.12,613.41 68,673.01 78.78,686.44 92.29,698.69 106.2,709.41" class="edge"/><polygon class="arrow" points="108.08,706.31 114.23,715.33 103.8,712.12"/></g>
+    <g class="gray"><path d="M182,669.48 C182,680.02 182,691.91 182,703.4" class="edge-bg"/><path d="M182,669.48 C182,680.02 182,691.91 182,703.4" class="edge"/><polygon class="arrow" points="185.61,703.38 182,713.68 178.4,703.38"/></g>
+    <g class="gray"><path d="M182,794.34 C182,803.98 182,814.52 182,824.73" class="edge-bg"/><path d="M182,794.34 C182,803.98 182,814.52 182,824.73" class="edge"/><polygon class="arrow" points="185.61,824.59 182,834.89 178.4,824.59"/></g>
+    <g class="ink"><rect class="node" x="154.5" y="0" width="275" height="76" rx="14"/><circle class="well" cx="185.5" cy="38" r="20"/><use xlink:href="#i-tune" transform="translate(172.3,24.8) scale(.55)"/><text x="313" y="32.5" class="main">MNIST training images</text><text x="313" y="55.5" class="main">and labels</text></g>
+    <g class="green"><rect class="node" x="75.5" y="121.01" width="241" height="76" rx="14"/><circle class="well" cx="106.5" cy="159.01" r="20"/><use xlink:href="#i-scale" transform="translate(93.3,145.81) scale(.55)"/><text x="217" y="153.51" class="main">CNN teacher: cross</text><text x="217" y="176.51" class="main">entropy</text></g>
+    <g class="violet"><rect class="node" x="81.5" y="601.01" width="201" height="68" rx="14"/><circle class="well" cx="112.5" cy="635.01" r="20"/><use xlink:href="#i-chip" transform="translate(99.3,621.81) scale(.55)"/><text x="203" y="641.01" class="main">Dense student</text></g>
+    <g class="violet"><rect class="node" x="94" y="242.01" width="204" height="76" rx="14"/><circle class="well" cx="125" cy="280.01" r="20"/><use xlink:href="#i-chip" transform="translate(111.8,266.81) scale(.55)"/><text x="217" y="274.51" class="main">Frozen teacher</text><text x="217" y="297.51" class="main">probabilities</text></g>
+    <g class="green"><rect class="node" x="44.5" y="363.01" width="303" height="68" rx="14"/><circle class="well" cx="75.5" cy="397.01" r="20"/><use xlink:href="#i-scale" transform="translate(62.3,383.81) scale(.55)"/><text x="217" y="403.01" class="main">KL teacher to student: T=1</text></g>
+    <g class="violet"><rect class="node" x="96" y="476.01" width="254" height="76" rx="14"/><circle class="well" cx="127" cy="514.01" r="20"/><use xlink:href="#i-loop" transform="translate(113.8,500.81) scale(.55)"/><text x="244" y="508.51" class="main">Update only student</text><text x="244" y="531.51" class="main">weights</text></g>
+    <g class="ink"><rect class="node" x="310" y="597.01" width="254" height="76" rx="14"/><circle class="well" cx="341" cy="635.01" r="20"/><use xlink:href="#i-doc" transform="translate(327.8,621.81) scale(.55)"/><text x="458" y="629.51" class="main">Separate MNIST test</text><text x="458" y="652.51" class="main">images</text></g>
+    <g class="green"><rect class="node" x="52.5" y="718.02" width="259" height="76" rx="14"/><circle class="well" cx="83.5" cy="756.02" r="20"/><use xlink:href="#i-bars" transform="translate(70.3,742.82) scale(.55)"/><text x="203" y="750.52" class="main">Accuracy and latency</text><text x="203" y="773.52" class="main">measurements</text></g>
+    <g class="ink"><rect class="node" x="44.5" y="839.02" width="275" height="76" rx="14"/><circle class="well" cx="75.5" cy="877.02" r="20"/><use xlink:href="#i-bars" transform="translate(62.3,863.82) scale(.55)"/><text x="203" y="871.52" class="main">metrics.json and HTML</text><text x="203" y="894.52" class="main">report</text></g>
+  </g>
+</svg>

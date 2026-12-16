@@ -1,6 +1,17 @@
 # MNIST response distillation
 
-Train a convolutional teacher on MNIST, then train a dense student to match its probability distribution. This is a runnable CPU implementation of response-based knowledge distillation: the student uses pure KL divergence at temperature 1, without hard-label loss. It demonstrates how an architecture can avoid convolution while learning from a teacher.
+Train a convolutional teacher on MNIST, then train a dense student to match
+its predictions on the same images. At temperature one, the student minimizes
+the batch mean of the following divergence, with the teacher held fixed.
+
+```math
+D_{\mathrm{KL}}(p_{\mathrm{teacher}} \parallel p_{\mathrm{student}})
+= \sum_{c=0}^{9} p_{\mathrm{teacher}}(c)
+\log\frac{p_{\mathrm{teacher}}(c)}{p_{\mathrm{student}}(c)}.
+```
+
+Labels train the teacher and measure held-out accuracy. The student loss
+uses only the two distributions. [Run the CPU experiment](#run).
 
 The teacher is `Conv2d(1,32,5) → ReLU → MaxPool2d(5) → Linear(512,128) → ReLU → Linear(128,10)`. The student is `Linear(784,128) → ReLU → Linear(128,10)`. These exact dimensions make the student **101,770 parameters**, versus **67,786** for the teacher. A simpler architecture can contain more parameters; this project does not promise model-size reduction or a fixed speedup.
 
@@ -14,20 +25,7 @@ The teacher is `Conv2d(1,32,5) → ReLU → MaxPool2d(5) → Linear(512,128) →
 | `test_models.py` | Verifies model dimensions, parameter counts, exact KL gradients, unchanged teacher weights, and dataset parsing. |
 | `requirements.txt` | PyTorch dependency; torchvision is unnecessary. |
 
-```mermaid
-flowchart LR
-    D[MNIST training images and labels] --> T[CNN teacher: cross entropy]
-    D --> S[Dense student]
-    T --> F[Frozen teacher probabilities]
-    F --> K[KL teacher to student: T=1]
-    S --> K
-    K --> U[Update only student weights]
-    U --> S
-    E[Separate MNIST test images] --> V[Accuracy and latency measurements]
-    T --> V
-    S --> V
-    V --> R[metrics.json and HTML report]
-```
+![MNIST response distillation · Architecture and data flow](docs/architecture.svg)
 
 ## Run
 
